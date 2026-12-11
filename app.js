@@ -6,14 +6,9 @@ var logger = require("morgan");
 var cors = require("cors");
 require("dotenv").config();
 require("./db");
-var verifyToken = require("./middleware/jwt.decode");
-var authorizeRole = require("./middleware/role.middleware");
 
 var indexRouter = require("./routes/index");
-var usersRouter = require("./routes/users");
-var authRouter = require("./routes/auth");
-var productRouter = require("./routes/product");
-var orderRouter = require("./routes/order");
+var apiV1Router = require("./routes/v1");
 
 var app = express();
 app.use(cors());
@@ -29,10 +24,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/", indexRouter);
-app.use("/api/v1/auth", authRouter);
-app.use("/api/v1/users", verifyToken, authorizeRole("admin"), usersRouter);
-app.use("/api/v1/products", verifyToken, productRouter);
-app.use("/api/v1/orders", verifyToken, orderRouter);
+app.use("/api/v1", apiV1Router);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {

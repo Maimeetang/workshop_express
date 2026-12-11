@@ -1,10 +1,30 @@
 var express = require("express");
 var router = express.Router();
-var UserSchema = require("../models/user.model");
-var { registerSchema, loginSchema } = require("../schemas/user.schema");
+var UserSchema = require("../../models/user.model");
+var { registerSchema, loginSchema } = require("../../schemas/user.schema");
 
 var bcrypt = require("bcrypt");
 var jwt = require("jsonwebtoken");
+
+var verifyToken = require("../../middleware/jwt.decode");
+
+router.get("/me", verifyToken, async function (req, res, next) {
+  try {
+    console.log(req.user.userId);
+    let user = await UserSchema.findById(req.user.userId).select("-password");
+    res.status(200).json({
+      status: 200,
+      message: "success",
+      data: user,
+    });
+  } catch (err) {
+    console.log(err);
+    res.status(500).send({
+      status: 500,
+      message: "internal error",
+    });
+  }
+});
 
 router.post("/register", async function (req, res, next) {
   try {
@@ -42,7 +62,8 @@ router.post("/register", async function (req, res, next) {
       status: 201,
       message: "register success",
       data: {
-        user: user.username,
+        userId: user.id,
+        username: user.username,
         status: user.status,
         role: user.role,
       },

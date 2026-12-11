@@ -1,18 +1,18 @@
 var express = require("express");
 var router = express.Router();
-var ProductSchema = require("../models/product.model");
-var OrderSchema = require("../models/order.model");
+var ProductSchema = require("../../models/product.model");
+var OrderSchema = require("../../models/order.model");
 var {
   createProductSchema,
   updateProductSchema,
-} = require("../schemas/product.schema");
-var { createOrderSchema } = require("../schemas/order.schema");
+} = require("../../schemas/product.schema");
+var { createOrderSchema } = require("../../schemas/order.schema");
 
 var mongoose = require("mongoose");
 
 router.get("/", async function (req, res, next) {
   try {
-    const products = await ProductSchema.find({ userId: req.userId });
+    const products = await ProductSchema.find({ userId: req.user.userId });
     res.status(200).send({
       status: 200,
       message: "success",
@@ -41,7 +41,7 @@ router.post("/", async function (req, res, next) {
     const productData = result.data;
 
     const product = new ProductSchema({
-      userId: req.userId,
+      userId: req.user.userId,
       name: productData.name,
       price: productData.price,
       stock: productData.stock,
@@ -78,7 +78,7 @@ router.put("/:id", async function (req, res, next) {
     const productData = result.data;
 
     const product = await ProductSchema.findOneAndUpdate(
-      { _id: id, userId: req.userId },
+      { _id: id, userId: req.user.userId },
       {
         name: productData.name,
         price: productData.price,
@@ -115,7 +115,7 @@ router.delete("/:id", async function (req, res, next) {
 
     const product = await ProductSchema.findOneAndDelete({
       _id: id,
-      userId: req.userId,
+      userId: req.user.userId,
     });
 
     if (!product) {
@@ -145,7 +145,7 @@ router.get("/:id", async function (req, res, next) {
 
     const product = await ProductSchema.findOne({
       _id: id,
-      userId: req.userId,
+      userId: req.user.userId,
     });
 
     if (!product) {
@@ -175,7 +175,7 @@ router.get("/:id/orders", async function (req, res, next) {
 
     const orders = await OrderSchema.find({
       productId: id,
-      userId: req.userId,
+      userId: req.user.userId,
     });
 
     res.status(200).send({

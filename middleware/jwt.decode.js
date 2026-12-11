@@ -6,6 +6,7 @@ const verifyToken = (req, res, next) => {
 
   if (!token) {
     return res.status(401).json({
+      status: 401,
       message: "Access Denied: Unauthorize",
     });
   }
@@ -16,6 +17,7 @@ const verifyToken = (req, res, next) => {
     next();
   } catch (error) {
     return res.status(403).json({
+      status: 403,
       message: "Invalid Token",
     });
   }

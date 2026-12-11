@@ -1,6 +1,6 @@
 var express = require("express");
 var router = express.Router();
-var UserSchema = require("../models/user.model");
+var UserSchema = require("../../models/user.model");
 
 router.get("/", async function (req, res, next) {
   try {

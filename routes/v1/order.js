@@ -1,11 +1,11 @@
 var express = require("express");
 var router = express.Router();
-var OrderSchema = require("../models/order.model");
-const { create } = require("../models/product.model");
+var OrderSchema = require("../../models/order.model");
+const { create } = require("../../models/product.model");
 
 router.get("/", async function (req, res, next) {
   try {
-    const orders = await OrderSchema.find({ userId: req.userId })
+    const orders = await OrderSchema.find({ userId: req.user.userId })
       .populate("productId", "name")
       .sort({ createAt: -1 });
     res.status(200).send({
