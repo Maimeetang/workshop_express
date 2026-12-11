@@ -7,6 +7,8 @@ const productSchema = new Schema(
     name: { type: String },
     price: { type: Number },
     stock: { type: Number },
+    description: { type: String },
+    image: { type: String },
   },
   { timestamps: true },
 );

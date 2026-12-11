@@ -10,6 +10,19 @@ var { createOrderSchema } = require("../../schemas/order.schema");
 
 var mongoose = require("mongoose");
 
+const multer = require("multer");
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "./public/images/");
+  },
+  filename: (req, file, cb) => {
+    cb(null, new Date().getTime() + "_" + file.originalname);
+  },
+});
+
+const upload = multer({ storage: storage });
+
 router.get("/", async function (req, res, next) {
   try {
     const products = await ProductSchema.find({ userId: req.user.userId });
@@ -27,7 +40,7 @@ router.get("/", async function (req, res, next) {
   }
 });
 
-router.post("/", async function (req, res, next) {
+router.post("/", upload.single("image"), async function (req, res, next) {
   try {
     const result = createProductSchema.safeParse(req.body);
 
@@ -40,11 +53,15 @@ router.post("/", async function (req, res, next) {
 
     const productData = result.data;
 
+    const image = req.file ? req.file.filename : undefined;
+
     const product = new ProductSchema({
       userId: req.user.userId,
       name: productData.name,
       price: productData.price,
       stock: productData.stock,
+      description: productData.description,
+      image: image,
     });
 
     await product.save();
@@ -62,7 +79,7 @@ router.post("/", async function (req, res, next) {
   }
 });
 
-router.put("/:id", async function (req, res, next) {
+router.put("/:id", upload.single("image"), async function (req, res, next) {
   try {
     const { id } = req.params;
 
@@ -77,12 +94,16 @@ router.put("/:id", async function (req, res, next) {
 
     const productData = result.data;
 
+    const image = req.file ? req.file.filename : undefined;
+
     const product = await ProductSchema.findOneAndUpdate(
       { _id: id, userId: req.user.userId },
       {
         name: productData.name,
         price: productData.price,
         stock: productData.stock,
+        description: productData.description,
+        image: image,
       },
       { new: true },
     );
