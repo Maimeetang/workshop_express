@@ -1,7 +1,6 @@
 var express = require("express");
 var router = express.Router();
 var OrderSchema = require("../../models/order.model");
-const { create } = require("../../models/product.model");
 
 router.get("/", async function (req, res, next) {
   try {

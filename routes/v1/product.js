@@ -232,7 +232,7 @@ router.post("/:id/orders", async function (req, res, next) {
 
     await session.withTransaction(async () => {
       const product = await ProductSchema.findOneAndUpdate(
-        { _id: id, userId: req.user.id, stock: { $gte: quantity } },
+        { _id: id, userId: req.user.userId, stock: { $gte: quantity } },
         { $inc: { stock: -quantity } },
         { new: true, session },
       );
@@ -240,19 +240,21 @@ router.post("/:id/orders", async function (req, res, next) {
       if (!product) {
         const exists = await ProductSchema.exists({
           _id: id,
-          userId: req.user.id,
+          userId: req.user.userId,
         }).session(session);
 
         throw new Error(exists ? "insufficient stock" : "product not found");
       }
 
+      console.log();
       order = new OrderSchema({
-        userId: req.user.id,
+        userId: req.user.userId,
         productId: id,
         quantity,
         totalPrice: product.price * quantity,
       });
 
+      console.log(order);
       await order.save({ session });
     });
 
