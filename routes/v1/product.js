@@ -170,8 +170,8 @@ router.get("/:id", async function (req, res, next) {
     });
 
     if (!product) {
-      res.status(400).send({
-        status: 400,
+      return res.status(404).send({
+        status: 404,
         message: "product not found",
       });
     }
